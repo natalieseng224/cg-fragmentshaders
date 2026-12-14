@@ -38,7 +38,7 @@ let data = reactive({
 function createShaderMaterial(shader, scene) {
     let material = new ShaderMaterial(shader, scene, BASE_URL + 'shaders/' + shader, {
         attributes: ['position', 'uv'],
-        uniforms: ['worldViewProjection'],
+        uniforms: ['worldViewProjection', 'time'],
         samplers: ['image']
     });
     material.backFaceCulling = false;
@@ -111,6 +111,9 @@ function startStop(event) {
 }
 
 onMounted(() => {
+
+    let startTime = performance.now();
+
     // Get the canvas element from the DOM
     const canvas = document.getElementById('renderCanvas');
     canvas.width = 800;
@@ -143,11 +146,12 @@ onMounted(() => {
     data.materials.blackwhite = createShaderMaterial('blackwhite', data.scene);
     data.materials.fisheye = createShaderMaterial('fisheye', data.scene);
     data.materials.ripple = createShaderMaterial('ripple', data.scene);
+    data.materials.ripple.setFloat('time', Date.now);
     data.materials.toon = createShaderMaterial('toon', data.scene);
     data.materials.custom = createShaderMaterial('custom', data.scene);
 
     // Create video textures
-    data.textures.video = new VideoTexture('video', BASE_URL + 'videos/dm_vector.mp4', data.scene, false,
+    data.textures.video = new VideoTexture('video', BASE_URL + 'videos/puppies.mp4', data.scene, false,
                                            false, VideoTexture.BILINEAR_SAMPLINGMODE, 
                                            {autoUpdateTexture: true, autoPlay: true, loop: true, muted: true});
 
@@ -194,6 +198,8 @@ onMounted(() => {
         if (data.textures[data.selected_texture] !== null) {
             data.materials[data.filter].setTexture('image', data.textures[data.selected_texture]);
         }
+        let time = performance.now() / 1000; 
+        data.materials.ripple.setFloat("time", time);
     });
 
     // Render every frame
